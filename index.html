@@ -59,7 +59,7 @@
   <div class="empty"><div class="empty-icon">🔌</div><div class="empty-title">Connecting…</div><div class="empty-sub">Please wait</div></div>
 </main>
 
-<script src="app.js?v=21"></script>
+<script src="app.js?v=22"></script>
 <script>
 document.body.insertAdjacentHTML('beforeend', GATE_HTML);
 
@@ -84,7 +84,8 @@ function setTab(t) {
 }
 
 function useBoard(d) {
-  records = d.records; packing = d.packing || []; transports = d.transports || [];
+  const keep = fromCheckDate(d);       // dispatched bills stay listed whatever their date; only the pending list is cut
+  records = d.records.filter(r => !isPending(r) || keep(r)); packing = (d.packing || []).filter(keep); transports = d.transports || [];
   applyPending();
   safeRender();
 }

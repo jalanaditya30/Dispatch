@@ -64,7 +64,7 @@
 </main>
 <div class="toast" id="toast"></div>
 
-<script src="app.js?v=21"></script>
+<script src="app.js?v=22"></script>
 <script>
 // Read-only page for the godown: every bill printed but not yet packed (no cases on it yet, not dispatched).
 // A bill leaves this list by itself when it is reprinted with its number of cases.
@@ -102,14 +102,14 @@ function ageOf(stamp) {
 const timeOf = (s) => { const d = parseStamp(s); return d ? pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) : ''; };
 
 function useBoard(d) {
-  records = d.records || []; lastLoad = new Date();
+  records = (d.records || []).filter(fromCheckDate(d)); lastLoad = new Date();
   cacheBoard('godown', d);
   render();
 }
 async function loadData() {
   if (!records.length) {
     const s = cachedBoard('godown');            // the last list this phone saw today: shown at once
-    if (s && Array.isArray(s.records)) { records = s.records; render(); }
+    if (s && Array.isArray(s.records)) { records = s.records.filter(fromCheckDate(s)); render(); }
   }
   setDot('load'); spin(true);
   try {
