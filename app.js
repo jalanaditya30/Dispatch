@@ -13,6 +13,11 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':
 const coClass = (company) => 'co-' + String(company || '').replace(/[^A-Za-z0-9]/g, '');
 const byName = (a, b) => a.party.localeCompare(b.party, 'en', { sensitivity: 'base' });
 
+// Bills dated before the date saved in Control > Needs attention ("Check bill numbers of bills dated from")
+// are left off the Godown and Ready to dispatch lists. Bill dates come as dd-mm-yyyy; a bill with no date is kept.
+const billIso = (v) => { const m = /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/.exec(String(v || '').trim()); return m ? m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) : (/^\d{4}-\d{2}-\d{2}/.test(String(v || '')) ? String(v).substring(0, 10) : ''); };
+const fromCheckDate = (d) => (r) => { const from = /^\d{4}-\d{2}-\d{2}$/.test(String(d.checkFrom || '')) ? d.checkFrom : '', b = billIso(r.billDate); return !from || !b || b >= from; };
+
 // Never redraw the list under someone's fingers: if a box in the list is being typed in, wait until they leave it.
 let renderWaiting = false;
 function safeRender() {
